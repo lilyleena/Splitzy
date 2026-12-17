@@ -39,9 +39,14 @@ export function loginWithTelegram(config: Config, initData: string) {
   try {
     tg = verifyInitData(initData, config.BOT_TOKEN, config.INIT_DATA_MAX_AGE_SECONDS);
   } catch (e) {
-    if (e instanceof InitDataError) throw new AppError(401, "INVALID_INIT_DATA", "Telegram authentication failed");
+    if (e instanceof InitDataError) {
+      // Only the reason is logged. initData itself is a credential.
+      console.warn(`Telegram login rejected: ${e.message}`);
+      throw new AppError(401, "INVALID_INIT_DATA", "Telegram authentication failed");
+    }
     throw e;
   }
+  console.log("Telegram login: initData verified");
   return session(config, tg);
 }
 
