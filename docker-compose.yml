@@ -1,0 +1,19 @@
+# Development: `docker compose up -d db` gives you Postgres on localhost:54329.
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: splitzy
+      POSTGRES_PASSWORD: splitzy
+      POSTGRES_DB: splitzy
+    ports:
+      - "127.0.0.1:54329:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U splitzy"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  db-data:

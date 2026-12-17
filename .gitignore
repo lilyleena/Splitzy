@@ -1,0 +1,14 @@
+node_modules
+.env
+.env.*
+!.env.example
+dist
+.next
+coverage
+uploads
+test-results
+playwright-report
+*.tsbuildinfo
+next-env.d.ts
+.idea
+.next-e2e

@@ -1,0 +1,312 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Theme {
+  SYSTEM
+  LIGHT
+  DARK
+}
+
+enum GroupCategory {
+  TRIP
+  ROOMMATES
+  FRIENDS
+  FOOD_DINING
+  EVENTS
+  OTHER
+}
+
+enum Role {
+  OWNER
+  ADMIN
+  MEMBER
+}
+
+enum ExpenseCategory {
+  FOOD_DRINKS
+  TRANSPORTATION
+  ACCOMMODATION
+  SHOPPING
+  ENTERTAINMENT
+  UTILITIES
+  GROCERIES
+  OTHER
+}
+
+enum SplitMethod {
+  EQUAL
+  UNEQUAL
+  PERCENTAGE
+}
+
+enum RateSource {
+  IDENTITY
+  PROVIDER
+  MANUAL
+}
+
+enum SettlementStatus {
+  PENDING
+  AWAITING_CONFIRMATION
+  CONFIRMED
+  REJECTED
+  CANCELLED
+}
+
+enum NotificationType {
+  INVITATIONS
+  EXPENSE_CREATED
+  EXPENSE_CHANGED
+  SETTLEMENT_REQUESTED
+  SETTLEMENT_RESOLVED
+  MEMBERSHIP
+}
+
+enum NotificationStatus {
+  QUEUED
+  SENT
+  FAILED
+}
+
+enum ActivityAction {
+  GROUP_CREATED
+  GROUP_UPDATED
+  GROUP_ARCHIVED
+  GROUP_UNARCHIVED
+  MEMBER_JOINED
+  MEMBER_LEFT
+  MEMBER_REMOVED
+  MEMBER_ROLE_CHANGED
+  EXPENSE_CREATED
+  EXPENSE_UPDATED
+  EXPENSE_DELETED
+  RECEIPT_CHANGED
+  SETTLEMENT_CREATED
+  SETTLEMENT_MARKED_PAID
+  SETTLEMENT_CONFIRMED
+  SETTLEMENT_REJECTED
+  SETTLEMENT_CANCELLED
+}
+
+model Currency {
+  code        String         @id
+  name        String
+  symbol      String
+  decimals    Int
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @default(now()) @updatedAt
+  users       User[]
+  groups      Group[]
+  expenses    Expense[]
+  settlements Settlement[]
+  ratesFrom   ExchangeRate[] @relation("from")
+  ratesTo     ExchangeRate[] @relation("to")
+}
+
+model User {
+  id                String            @id @default(uuid()) @db.Uuid
+  telegramId        BigInt            @unique
+  username          String?
+  firstName         String
+  lastName          String?
+  photoUrl          String?
+  displayName       String?
+  preferredCurrency String            @default("USD")
+  currency          Currency          @relation(fields: [preferredCurrency], references: [code], onDelete: Restrict)
+  theme             Theme             @default(SYSTEM)
+  notificationPrefs Json              @default("{}")
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+  memberships       GroupMember[]
+  invitations       GroupInvitation[]
+  expenses          Expense[]
+  settlements       Settlement[]
+  notifications     Notification[]
+  activity          ActivityLog[]
+}
+
+model Group {
+  id           String            @id @default(uuid()) @db.Uuid
+  name         String
+  description  String            @default("")
+  category     GroupCategory
+  baseCurrency String
+  currency     Currency          @relation(fields: [baseCurrency], references: [code], onDelete: Restrict)
+  coverKey     String?
+  archivedAt   DateTime?
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+  members      GroupMember[]
+  invitations  GroupInvitation[]
+  expenses     Expense[]
+  settlements  Settlement[]
+  activity     ActivityLog[]
+}
+
+model GroupMember {
+  id                  String         @id @default(uuid()) @db.Uuid
+  groupId             String         @db.Uuid
+  userId              String         @db.Uuid
+  group               Group          @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  user                User           @relation(fields: [userId], references: [id], onDelete: Restrict)
+  role                Role           @default(MEMBER)
+  joinedAt            DateTime       @default(now())
+  leftAt              DateTime?
+  createdAt           DateTime       @default(now())
+  updatedAt           DateTime       @updatedAt
+  payments            ExpensePayer[]
+  splits              ExpenseSplit[]
+  settlementsSent     Settlement[]   @relation("from")
+  settlementsReceived Settlement[]   @relation("to")
+
+  @@unique([groupId, userId])
+  @@index([userId])
+}
+
+model GroupInvitation {
+  id          String    @id @default(uuid()) @db.Uuid
+  groupId     String    @db.Uuid
+  createdById String    @db.Uuid
+  group       Group     @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  createdBy   User      @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  tokenHash   String    @unique
+  expiresAt   DateTime
+  revokedAt   DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([groupId])
+}
+
+model Expense {
+  id           String          @id @default(uuid()) @db.Uuid
+  groupId      String          @db.Uuid
+  createdById  String          @db.Uuid
+  group        Group           @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  createdBy    User            @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  title        String
+  description  String          @default("")
+  category     ExpenseCategory
+  splitMethod  SplitMethod
+  expenseDate  DateTime        @db.Date
+  amount       Decimal         @db.Decimal(19, 4)
+  currency     String
+  currencyRef  Currency        @relation(fields: [currency], references: [code], onDelete: Restrict)
+  exchangeRate Decimal         @db.Decimal(20, 10)
+  rateSource   RateSource
+  baseAmount   Decimal         @db.Decimal(19, 4)
+  receiptKey   String?
+  deletedAt    DateTime?
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+  payers       ExpensePayer[]
+  splits       ExpenseSplit[]
+
+  @@index([groupId, expenseDate])
+  @@index([groupId, deletedAt])
+}
+
+model ExpensePayer {
+  id         String      @id @default(uuid()) @db.Uuid
+  expenseId  String      @db.Uuid
+  memberId   String      @db.Uuid
+  expense    Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  member     GroupMember @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  amount     Decimal     @db.Decimal(19, 4)
+  baseAmount Decimal     @db.Decimal(19, 4)
+  createdAt  DateTime    @default(now())
+
+  @@unique([expenseId, memberId])
+  @@index([memberId])
+}
+
+model ExpenseSplit {
+  id         String      @id @default(uuid()) @db.Uuid
+  expenseId  String      @db.Uuid
+  memberId   String      @db.Uuid
+  expense    Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  member     GroupMember @relation(fields: [memberId], references: [id], onDelete: Restrict)
+  amount     Decimal     @db.Decimal(19, 4)
+  baseAmount Decimal     @db.Decimal(19, 4)
+  percentage Decimal?    @db.Decimal(5, 2)
+  createdAt  DateTime    @default(now())
+
+  @@unique([expenseId, memberId])
+  @@index([memberId])
+}
+
+model Settlement {
+  id           String           @id @default(uuid()) @db.Uuid
+  groupId      String           @db.Uuid
+  fromMemberId String           @db.Uuid
+  toMemberId   String           @db.Uuid
+  createdById  String           @db.Uuid
+  group        Group            @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  from         GroupMember      @relation("from", fields: [fromMemberId], references: [id], onDelete: Restrict)
+  to           GroupMember      @relation("to", fields: [toMemberId], references: [id], onDelete: Restrict)
+  createdBy    User             @relation(fields: [createdById], references: [id], onDelete: Restrict)
+  amount       Decimal          @db.Decimal(19, 4)
+  currency     String
+  currencyRef  Currency         @relation(fields: [currency], references: [code], onDelete: Restrict)
+  status       SettlementStatus @default(PENDING)
+  note         String           @default("")
+  confirmedAt  DateTime?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  @@index([groupId, status])
+  @@index([fromMemberId])
+  @@index([toMemberId])
+}
+
+model ExchangeRate {
+  id        String   @id @default(uuid()) @db.Uuid
+  fromCode  String
+  toCode    String
+  from      Currency @relation("from", fields: [fromCode], references: [code], onDelete: Restrict)
+  to        Currency @relation("to", fields: [toCode], references: [code], onDelete: Restrict)
+  rate      Decimal  @db.Decimal(20, 10)
+  source    String
+  rateDate  DateTime @db.Date
+  createdAt DateTime @default(now())
+
+  @@unique([fromCode, toCode, rateDate, source])
+}
+
+model Notification {
+  id            String             @id @default(uuid()) @db.Uuid
+  userId        String             @db.Uuid
+  user          User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type          NotificationType
+  text          String
+  status        NotificationStatus @default(QUEUED)
+  attempts      Int                @default(0)
+  nextAttemptAt DateTime           @default(now())
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  @@index([status, nextAttemptAt])
+}
+
+model ActivityLog {
+  id        String         @id @default(uuid()) @db.Uuid
+  groupId   String         @db.Uuid
+  actorId   String         @db.Uuid
+  group     Group          @relation(fields: [groupId], references: [id], onDelete: Restrict)
+  actor     User           @relation(fields: [actorId], references: [id], onDelete: Restrict)
+  action    ActivityAction
+  entityId  String         @db.Uuid
+  before    Json?
+  after     Json?
+  createdAt DateTime       @default(now())
+
+  @@index([groupId, createdAt])
+  @@index([entityId])
+}

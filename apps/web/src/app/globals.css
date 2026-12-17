@@ -1,0 +1,96 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+:root {
+  --radius: 0.75rem;
+  --background: #fafaf9;
+  --foreground: #1c1a27;
+  --card: #ffffff;
+  --card-foreground: #1c1a27;
+  --popover: #ffffff;
+  --popover-foreground: #1c1a27;
+  --primary: #4f46e5;
+  --primary-foreground: #ffffff;
+  --secondary: #ede9fe;
+  --secondary-foreground: #3730a3;
+  --muted: #f3f2f6;
+  --muted-foreground: #6b6878;
+  --accent: #ede9fe;
+  --accent-foreground: #3730a3;
+  --destructive: #cf3a3f;
+  --border: #e9e7ee;
+  --input: #dedbe6;
+  --ring: #6d64f0;
+  --positive: #15803d;
+  --negative: #cf3a3f;
+  --chart-1: #4f46e5;
+  --chart-2: #d97706;
+}
+
+.dark {
+  --background: #121117;
+  --foreground: #f2f1f6;
+  --card: #1c1b22;
+  --card-foreground: #f2f1f6;
+  --popover: #1c1b22;
+  --popover-foreground: #f2f1f6;
+  --primary: #6d64f0;
+  --primary-foreground: #ffffff;
+  --secondary: #2b2845;
+  --secondary-foreground: #c7c2fb;
+  --muted: #26242e;
+  --muted-foreground: #a19dac;
+  --accent: #2b2845;
+  --accent-foreground: #c7c2fb;
+  --destructive: #e5686d;
+  --border: #2e2c38;
+  --input: #3a3746;
+  --ring: #8b84f5;
+  --positive: #4ade80;
+  --negative: #f07a7e;
+  --chart-1: #7c74f2;
+  --chart-2: #c77700;
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", "Noto Sans Khmer Variable", "Noto Sans Thai Variable", system-ui, sans-serif;
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background font-sans text-foreground antialiased;
+    min-height: var(--tg-viewport-stable-height, 100dvh);
+  }
+  button {
+    cursor: pointer;
+  }
+}
