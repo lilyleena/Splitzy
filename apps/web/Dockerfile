@@ -7,6 +7,8 @@ COPY packages/shared/package.json packages/shared/
 RUN pnpm install --frozen-lockfile --filter @splitzy/web...
 COPY packages/shared packages/shared
 COPY apps/web apps/web
+# Where /api is proxied to. Baked in at build time; needed on hosts without Caddy, such as Render.
+ARG API_PROXY_TARGET
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN pnpm --filter @splitzy/web build
 
