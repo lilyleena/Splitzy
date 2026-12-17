@@ -13,4 +13,5 @@ RUN pnpm run build && mkdir /data && chown node /data
 ENV NODE_ENV=production UPLOAD_DIR=/data
 USER node
 EXPOSE 4000
-CMD ["node", "dist/index.js"]
+# Apply pending migrations (a no-op when there are none), then start the API.
+CMD ["sh", "-c", "npx prisma migrate deploy && exec node dist/index.js"]
