@@ -5,11 +5,14 @@ import Link from "next/link";
 import type { ActivityItemDto, GroupSummaryDto, MyBalancesDto } from "@splitzy/shared";
 import { api, apiPage } from "@/lib/api";
 import { money } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { ExpenseRow, GroupRow, SettlementRow } from "@/components/items";
 import { useMe } from "@/components/providers";
 import { EmptyState, ErrorState, ListSkeleton, TabPage } from "@/components/shell";
+
+const BALANCE_COLORS = ["bg-lime", "bg-pink", "bg-blue"];
 
 export default function HomePage() {
   const me = useMe();
@@ -23,13 +26,13 @@ export default function HomePage() {
     <TabPage title={`Hi, ${me.name.split(" ")[0]}`}>
       {balances.isError ? <ErrorState error={balances.error} retry={() => void balances.refetch()} />
         : !balances.data ? <Skeleton className="h-40 w-full rounded-3xl" />
-        : sorted.map((t) => (
-          <div key={t.currency} className="rounded-3xl bg-gradient-to-br from-[#4f46e5] to-[#7c3aed] p-5 text-white shadow-md" data-testid="balance-card">
-            <p className="text-sm text-white/75">Total balance · {t.currency}</p>
-            <p className="mt-1 text-4xl font-semibold tracking-tight tabular-nums">{money(t.net, t.currency, { sign: true })}</p>
+        : sorted.map((t, i) => (
+          <div key={t.currency} className={cn("rounded-3xl border border-ink p-5 text-[#161412] shadow-hard", BALANCE_COLORS[i % BALANCE_COLORS.length])} data-testid="balance-card">
+            <p className="text-sm text-[#161412]/70">Total balance · {t.currency}</p>
+            <p className="mt-1 font-display text-5xl tabular-nums">{money(t.net, t.currency, { sign: true })}</p>
             <div className="mt-4 grid grid-cols-2 gap-3">
-              <div className="rounded-2xl bg-white/12 p-3"><p className="text-xs text-white/75">You’re owed</p><p className="mt-0.5 font-semibold tabular-nums">{money(t.owed, t.currency)}</p></div>
-              <div className="rounded-2xl bg-white/12 p-3"><p className="text-xs text-white/75">You owe</p><p className="mt-0.5 font-semibold tabular-nums">{money(t.owe, t.currency)}</p></div>
+              <div className="rounded-2xl border border-[#161412]/25 bg-white/50 p-3"><p className="text-xs text-[#161412]/70">You’re owed</p><p className="mt-0.5 font-semibold tabular-nums">{money(t.owed, t.currency)}</p></div>
+              <div className="rounded-2xl border border-[#161412]/25 bg-white/50 p-3"><p className="text-xs text-[#161412]/70">You owe</p><p className="mt-0.5 font-semibold tabular-nums">{money(t.owe, t.currency)}</p></div>
             </div>
           </div>
         ))}
@@ -40,7 +43,7 @@ export default function HomePage() {
       <section>
         <div className="mb-2 flex items-baseline justify-between">
           <h2 className="text-sm font-medium text-muted-foreground">Active groups</h2>
-          <Link href="/groups" className="text-xs font-medium text-primary">See all</Link>
+          <Link href="/groups" className="text-xs font-semibold underline decoration-primary decoration-2 underline-offset-4">See all</Link>
         </div>
         {groups.isError ? <ErrorState error={groups.error} retry={() => void groups.refetch()} />
           : !groups.data ? <ListSkeleton rows={2} />

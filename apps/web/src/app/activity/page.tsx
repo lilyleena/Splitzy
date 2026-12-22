@@ -5,8 +5,7 @@ import { useState } from "react";
 import { EXPENSE_CATEGORIES, type ActivityItemDto, type GroupSummaryDto } from "@splitzy/shared";
 import { apiPage } from "@/lib/api";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { ExpenseRow, SettlementRow } from "@/components/items";
 import { EmptyState, ErrorState, ListSkeleton, TabPage } from "@/components/shell";
@@ -42,8 +41,8 @@ export default function ActivityPage() {
         <Filter label="All types" value={f.type} onChange={set("type")} options={[["expense", "Expenses"], ["settlement", "Repayments"]]} />
         <Filter label="All groups" value={f.groupId} onChange={set("groupId")} options={groups.data?.data.map((g) => [g.id, g.name]) ?? []} />
         <div className="col-span-2"><Filter label="All categories" value={f.category} onChange={set("category")} options={Object.entries(EXPENSE_CATEGORIES)} /></div>
-        <div className="min-w-0 space-y-1"><Label htmlFor="from" className="text-xs text-muted-foreground">From</Label><Input id="from" type="date" value={f.from} onChange={(e) => set("from")(e.target.value)} /></div>
-        <div className="min-w-0 space-y-1"><Label htmlFor="to" className="text-xs text-muted-foreground">To</Label><Input id="to" type="date" value={f.to} onChange={(e) => set("to")(e.target.value)} /></div>
+        <DatePicker label="From" labelClassName="text-xs text-muted-foreground" value={f.from} onChange={set("from")} />
+        <DatePicker label="To" labelClassName="text-xs text-muted-foreground" value={f.to} onChange={set("to")} />
       </div>
       {q.isError ? <ErrorState error={q.error} retry={() => void q.refetch()} />
         : q.isPending ? <ListSkeleton rows={4} />

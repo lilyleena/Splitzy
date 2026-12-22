@@ -62,7 +62,7 @@ function DevLogin({ onDone }: { onDone: () => void }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 p-6">
       <div>
-        <h1 className="text-3xl font-semibold tracking-tight text-primary">Splitzy</h1>
+        <h1 className="text-4xl">Splitzy</h1>
         <p className="mt-1 text-muted-foreground">Split expenses, not friendships.</p>
       </div>
       <p className="rounded-xl bg-secondary p-3 text-sm text-secondary-foreground">
@@ -138,7 +138,7 @@ function Session({ children }: { children: React.ReactNode }) {
   if (state !== "ready" || !me.data)
     return (
       <main className="flex min-h-dvh items-center justify-center" aria-busy="true">
-        <p className="animate-pulse text-2xl font-semibold text-primary">Splitzy</p>
+        <p className="animate-pulse font-display text-3xl">Splitzy</p>
       </main>
     );
   return (

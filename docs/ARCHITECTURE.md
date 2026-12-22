@@ -3,7 +3,7 @@
 ## Layout
 
 ```
-apps/web         Next.js App Router, Tailwind, shadcn/ui. UI only, talks to the API over HTTP + Socket.IO.
+apps/web         Next.js App Router, Tailwind, shadcn/ui (HeroUI date picker). UI only, talks to the API over HTTP + Socket.IO.
 apps/api         Express, Prisma, Socket.IO. Owns auth, authorization and all financial logic.
   src/domain     Pure functions: money, splits, balances, debt simplification. No I/O.
   src/services   Use cases: authorization + transactions + Prisma.

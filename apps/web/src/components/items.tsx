@@ -26,6 +26,16 @@ export const GROUP_ICONS: Record<GroupCategory, LucideIcon> = {
   TRIP: Plane, ROOMMATES: House, FRIENDS: Users, FOOD_DINING: Utensils, EVENTS: PartyPopper, OTHER: Shapes,
 };
 
+const EXPENSE_COLORS: Record<ExpenseCategory, string> = {
+  FOOD_DRINKS: "bg-primary", TRANSPORTATION: "bg-blue", ACCOMMODATION: "bg-pink", SHOPPING: "bg-pink",
+  ENTERTAINMENT: "bg-blue", UTILITIES: "bg-lime", GROCERIES: "bg-lime", OTHER: "bg-muted",
+};
+export const GROUP_COLORS: Record<GroupCategory, string> = {
+  TRIP: "bg-blue", ROOMMATES: "bg-lime", FRIENDS: "bg-pink", FOOD_DINING: "bg-primary", EVENTS: "bg-pink", OTHER: "bg-muted",
+};
+/** Dark text on a bright chip in both themes; the muted chip follows the theme. */
+export const chip = (color: string) => cn("flex shrink-0 items-center justify-center rounded-xl border border-ink", color, color !== "bg-muted" && "text-[#161412]");
+
 export function Avatar({ name, src, className }: { name: string; src?: string | null; className?: string }) {
   const [failed, setFailed] = useState(false);
   const base = cn("flex size-10 shrink-0 items-center justify-center rounded-full bg-secondary text-sm font-semibold text-secondary-foreground", className);
@@ -57,7 +67,7 @@ export function GroupRow({ group }: { group: GroupSummaryDto }) {
       <Card className="flex items-center gap-3 p-3 transition-transform active:scale-[0.99]">
         {group.hasCover
           ? <PrivateImage path={`/groups/${group.id}/cover`} version={group.updatedAt} alt="" className="size-12 shrink-0 rounded-xl" />
-          : <span className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-secondary text-secondary-foreground"><Icon className="size-6" aria-hidden /></span>}
+          : <span className={cn(chip(GROUP_COLORS[group.category]), "size-12")}><Icon className="size-6" aria-hidden /></span>}
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{group.name}</p>
           <p className="text-xs text-muted-foreground">{group.memberCount} {group.memberCount === 1 ? "member" : "members"} · {group.baseCurrency}</p>
@@ -74,7 +84,7 @@ export function ExpenseRow({ expense, showGroup }: { expense: ExpenseDto; showGr
   return (
     <Link href={`/expenses/${expense.id}`} className="block">
       <Card className="flex items-center gap-3 p-3 transition-transform active:scale-[0.99]">
-        <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-muted" title={EXPENSE_CATEGORIES[expense.category]}><Icon className="size-5" aria-hidden /></span>
+        <span className={cn(chip(EXPENSE_COLORS[expense.category]), "size-10")} title={EXPENSE_CATEGORIES[expense.category]}><Icon className="size-5" aria-hidden /></span>
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{expense.title}</p>
           <p className="truncate text-xs text-muted-foreground">{payers} paid · {day(expense.expenseDate)}{showGroup && ` · ${expense.groupName}`}</p>

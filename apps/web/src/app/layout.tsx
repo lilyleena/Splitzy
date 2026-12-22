@@ -1,4 +1,5 @@
-import "@fontsource-variable/inter";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource/passion-one/700.css";
 import "@fontsource-variable/noto-sans-khmer";
 import "@fontsource-variable/noto-sans-thai";
 import "./globals.css";

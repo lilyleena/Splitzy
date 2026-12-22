@@ -29,21 +29,21 @@ export function TabPage({ title, action, children }: { title: React.ReactNode; a
   return (
     <div className={cn("mx-auto max-w-lg px-4 pb-28", safeTop)}>
       <header className="flex min-h-11 items-center justify-between gap-3 pb-4">
-        <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="min-w-0 truncate text-3xl">{title}</h1>
         {action}
       </header>
-      <main className="space-y-6">{children}</main>
-      <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-20 border-t bg-card/95 pb-[var(--tg-safe-area-inset-bottom,env(safe-area-inset-bottom))] backdrop-blur">
-        <ul className="mx-auto flex max-w-lg">
+      <main className="space-y-6 animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none">{children}</main>
+      <nav aria-label="Main" className="pointer-events-none fixed inset-x-0 bottom-0 z-20 px-3 pb-[calc(0.75rem+var(--tg-safe-area-inset-bottom,env(safe-area-inset-bottom)))]">
+        <ul className="pointer-events-auto mx-auto flex max-w-lg gap-1 rounded-2xl border border-ink bg-card p-1.5 shadow-hard">
           {TABS.map(({ href, label, icon: Icon }) => {
             const active = pathname === href;
             return (
               <li key={href} className="flex-1">
                 <Link href={href} aria-current={active ? "page" : undefined}
-                  className={cn("relative flex flex-col items-center gap-1 py-2.5 text-[11px] font-medium text-muted-foreground transition-colors", active && "text-primary")}>
-                  {active && <motion.span layoutId="tab" className="absolute top-0 h-0.5 w-8 rounded-full bg-primary" />}
-                  <Icon className="size-5" aria-hidden />
-                  {label}
+                  className={cn("relative flex flex-col items-center gap-1 rounded-xl py-2 text-[11px] font-medium text-muted-foreground transition-colors", active && "font-bold text-[#161412]")}>
+                  {active && <motion.span layoutId="tab" className="absolute inset-0 rounded-xl border border-ink bg-primary" />}
+                  <Icon className="relative size-5" aria-hidden />
+                  <span className="relative">{label}</span>
                 </Link>
               </li>
             );
@@ -83,10 +83,11 @@ export function SubPage({ title, back, action, children }: { title: React.ReactN
             <Link href={back} aria-label="Back"><ArrowLeft className="size-5" /></Link>
           </Button>
         )}
-        <h1 className="min-w-0 flex-1 truncate text-xl font-semibold tracking-tight">{title}</h1>
+        <h1 className="min-w-0 flex-1 truncate text-2xl">{title}</h1>
         {action}
       </header>
-      <main className="space-y-6">{children}</main>
+      {/* Fade only: a transform here would move the fixed PrimaryAction button. */}
+      <main className="space-y-6 animate-in fade-in duration-300 motion-reduce:animate-none">{children}</main>
     </div>
   );
 }

@@ -1,0 +1,54 @@
+/*
+ * HeroUI styles for the date picker only. The full `@heroui/styles` stylesheet
+ * would override the app's `--accent`, `--muted` and radius tokens everywhere.
+ * Add a component's CSS here before using another HeroUI component.
+ */
+@import "@heroui/styles/themes/shared/theme.css";
+@import "@heroui/styles/base/overlay-motion.css";
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
+@import "@heroui/styles/components/date-picker.css" layer(components);
+@import "@heroui/styles/components/date-input-group.css" layer(components);
+@import "@heroui/styles/components/date-field.css" layer(components);
+@import "@heroui/styles/components/calendar.css" layer(components);
+@import "@heroui/styles/components/calendar-year-picker.css" layer(components);
+
+/* HeroUI tokens whose names the app does not use, mapped to the app theme. */
+:root,
+.dark {
+  --overlay: var(--popover);
+  --overlay-foreground: var(--popover-foreground);
+  --overlay-shadow: 0 8px 28px rgb(0 0 0 / 0.16);
+  --default: var(--secondary);
+  --default-foreground: var(--secondary-foreground);
+  --field-background: var(--card);
+  --field-foreground: var(--foreground);
+  --field-placeholder: var(--muted-foreground);
+  --field-border: var(--input);
+  --field-border-width: 1px;
+  --field-radius: calc(var(--radius) - 2px);
+  --field-hover: var(--card);
+  --field-focus: var(--card);
+  --field-border-hover: var(--ring);
+  --field-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+  --focus: var(--ring);
+  --danger: var(--destructive);
+  --fill: var(--muted);
+  --fill-hover: var(--secondary);
+  --accent-hover: var(--primary);
+  --accent-soft: var(--secondary);
+  --accent-soft-hover: var(--secondary);
+  --accent-soft-foreground: var(--secondary-foreground);
+  --cursor-interactive: pointer;
+  --cursor-disabled: not-allowed;
+  --disabled-opacity: 0.5;
+  --ring-offset-width: 2px;
+}
+
+/* `--accent` and `--muted` mean something else in HeroUI, so override them inside the picker only. */
+.date-picker,
+.date-picker__popover {
+  --accent: var(--primary);
+  --accent-foreground: var(--primary-foreground);
+  --muted: var(--muted-foreground);
+}

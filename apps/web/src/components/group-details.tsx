@@ -56,10 +56,12 @@ export function GroupDetails({ id }: { id: string }) {
           </button>
         ))}
       </div>
-      {tab === "Expenses" && <Expenses group={g} />}
-      {tab === "Balances" && <Balances group={g} />}
-      {tab === "Members" && <Members group={g} />}
-      {tab === "Analytics" && <AnalyticsTab group={g} />}
+      <div key={tab} className="animate-in fade-in slide-in-from-bottom-2 duration-300 motion-reduce:animate-none">
+        {tab === "Expenses" && <Expenses group={g} />}
+        {tab === "Balances" && <Balances group={g} />}
+        {tab === "Members" && <Members group={g} />}
+        {tab === "Analytics" && <AnalyticsTab group={g} />}
+      </div>
     </SubPage>
   );
 }

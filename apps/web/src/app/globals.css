@@ -1,65 +1,78 @@
 @import "tailwindcss";
 @import "tw-animate-css";
+@import "./heroui.css";
 
 @custom-variant dark (&:is(.dark *));
 
 :root {
   --radius: 0.75rem;
-  --background: #fafaf9;
-  --foreground: #1c1a27;
+  /* Outline and hard shadow colour for buttons and highlight cards. */
+  --ink: #161412;
+  --lime: #d7f55c;
+  --pink: #ffa6e7;
+  --blue: #6ea8ff;
+  --background: #fafaf8;
+  --foreground: #161412;
   --card: #ffffff;
-  --card-foreground: #1c1a27;
+  --card-foreground: #161412;
   --popover: #ffffff;
-  --popover-foreground: #1c1a27;
-  --primary: #4f46e5;
-  --primary-foreground: #ffffff;
-  --secondary: #ede9fe;
-  --secondary-foreground: #3730a3;
-  --muted: #f3f2f6;
-  --muted-foreground: #6b6878;
-  --accent: #ede9fe;
-  --accent-foreground: #3730a3;
+  --popover-foreground: #161412;
+  --primary: #ff8f57;
+  --primary-foreground: #161412;
+  --secondary: #d7f55c;
+  --secondary-foreground: #161412;
+  --muted: #f1f0ec;
+  --muted-foreground: #66625c;
+  --accent: #d7f55c;
+  --accent-foreground: #161412;
   --destructive: #cf3a3f;
-  --border: #e9e7ee;
-  --input: #dedbe6;
-  --ring: #6d64f0;
+  --border: #e2e0da;
+  --input: #cfccc4;
+  --ring: #d9642e;
   --positive: #15803d;
   --negative: #cf3a3f;
-  --chart-1: #4f46e5;
-  --chart-2: #d97706;
+  --chart-1: #e8713a;
+  --chart-2: #2f6fd6;
 }
 
 .dark {
-  --background: #121117;
-  --foreground: #f2f1f6;
-  --card: #1c1b22;
-  --card-foreground: #f2f1f6;
-  --popover: #1c1b22;
-  --popover-foreground: #f2f1f6;
-  --primary: #6d64f0;
-  --primary-foreground: #ffffff;
-  --secondary: #2b2845;
-  --secondary-foreground: #c7c2fb;
-  --muted: #26242e;
-  --muted-foreground: #a19dac;
-  --accent: #2b2845;
-  --accent-foreground: #c7c2fb;
+  --ink: #d9d6ce;
+  --background: #121211;
+  --foreground: #f1f2f3;
+  --card: #1b1b19;
+  --card-foreground: #f1f2f3;
+  --popover: #1b1b19;
+  --popover-foreground: #f1f2f3;
+  --primary: #ff8f57;
+  --primary-foreground: #161412;
+  --secondary: #d7f55c;
+  --secondary-foreground: #161412;
+  --muted: #262622;
+  --muted-foreground: #a5a29b;
+  --accent: #333d12;
+  --accent-foreground: #e4f99a;
   --destructive: #e5686d;
-  --border: #2e2c38;
-  --input: #3a3746;
-  --ring: #8b84f5;
+  --border: #32312d;
+  --input: #45443f;
+  --ring: #ff8f57;
   --positive: #4ade80;
   --negative: #f07a7e;
-  --chart-1: #7c74f2;
-  --chart-2: #c77700;
+  --chart-1: #ff8f57;
+  --chart-2: #6ea2f5;
 }
 
 @theme inline {
-  --font-sans: "Inter Variable", "Noto Sans Khmer Variable", "Noto Sans Thai Variable", system-ui, sans-serif;
+  --font-display: "Passion One", "Noto Sans Khmer Variable", "Noto Sans Thai Variable", sans-serif;
+  --font-sans: "Plus Jakarta Sans Variable", "Noto Sans Khmer Variable", "Noto Sans Thai Variable", system-ui, sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
   --radius-xl: calc(var(--radius) + 4px);
+  --color-ink: var(--ink);
+  --color-lime: var(--lime);
+  --color-pink: var(--pink);
+  --color-blue: var(--blue);
+  --shadow-hard: 2px 2px 0 var(--ink);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
@@ -89,6 +102,9 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
     min-height: var(--tg-viewport-stable-height, 100dvh);
+  }
+  h1 {
+    @apply font-display tracking-normal;
   }
   button {
     cursor: pointer;

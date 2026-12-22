@@ -14,6 +14,7 @@ import { haptic } from "@/lib/telegram";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -225,9 +226,7 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Date" id="date">
-              <Input id="date" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
-            </Field>
+            <DatePicker label="Date" value={date} onChange={setDate} />
           </div>
 
           <fieldset className="space-y-2">
