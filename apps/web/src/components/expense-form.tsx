@@ -19,6 +19,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
+import { Choice, ImageDrop } from "./choice";
+import { Avatar, EXPENSE_COLORS, EXPENSE_ICONS, chip } from "./items";
 import { Card, PrimaryAction, SubPage } from "./shell";
 
 const METHODS: Record<SplitMethod, string> = { EQUAL: "Equally", UNEQUAL: "By amount", PERCENTAGE: "By percent" };
@@ -156,16 +158,20 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
       : `${sum.toFixed()} of ${normalize(amount) || "0"} ${currency} assigned`;
   }
 
+  const Icon = EXPENSE_ICONS[category];
+  const color = EXPENSE_COLORS[category];
+  // Dark text on the bright colours in both themes; the muted one follows the theme.
+  const hero = cn("rounded-3xl border border-ink p-5 shadow-hard transition-colors", color, color !== "bg-muted" && "text-[#161412]");
   const back = expense ? `/expenses/${expense.id}` : `/groups/${group.id}`;
   return (
     <SubPage title={review ? "Check and save" : expense ? "Edit expense" : "Add expense"} back={back}>
       {review && summary ? (
         <>
-          <Card className="space-y-1 text-center" data-testid="summary">
-            <p className="text-sm text-muted-foreground">{title} · {EXPENSE_CATEGORIES[category]}</p>
-            <p className="text-3xl font-semibold tabular-nums">{money(summary.amount.toFixed(), currency)}</p>
-            {foreign && <p className="text-sm text-muted-foreground">{money(summary.baseAmount.toFixed(), base)} at 1 {currency} = {normalize(rate)} {base}</p>}
-          </Card>
+          <div className={cn(hero, "space-y-1 text-center")} data-testid="summary">
+            <p className="text-sm font-medium">{title} · {EXPENSE_CATEGORIES[category]}</p>
+            <p className="font-display text-5xl tabular-nums">{money(summary.amount.toFixed(), currency)}</p>
+            {foreign && <p className="text-sm">{money(summary.baseAmount.toFixed(), base)} at 1 {currency} = {normalize(rate)} {base}</p>}
+          </div>
           <section>
             <h2 className="mb-2 text-sm font-medium text-muted-foreground">Paid by</h2>
             <Card className="divide-y p-0">
@@ -193,21 +199,22 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
         </>
       ) : (
         <form className="space-y-5" onSubmit={(e) => { e.preventDefault(); next(); }}>
-          <Field label="Title" id="title">
-            <Input id="title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Dinner at the riverside" maxLength={120} />
-          </Field>
-          <div className="grid grid-cols-[1fr_7.5rem] gap-3">
-            <Field label="Amount" id="amount">
-              <Input id="amount" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0" className="text-lg font-semibold tabular-nums" />
-            </Field>
-            <Field label="Currency" id="currency">
-              <Select value={currency} onValueChange={(v) => { setCurrency(v as CurrencyCode); setManualRate(null); }}>
-                <SelectTrigger id="currency" className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.keys(CURRENCIES).map((c) => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </Field>
+          <div className={cn(hero, "space-y-4")}>
+            <div className="flex items-center gap-3">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-xl border border-ink bg-card text-foreground"><Icon className="size-5" aria-hidden /></span>
+              <Input id="title" aria-label="Title" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Dinner at the riverside" maxLength={120} className="h-11 border-ink bg-card text-foreground dark:bg-card" />
+            </div>
+            <div className="space-y-1">
+              <Label htmlFor="amount">Amount</Label>
+              <Input id="amount" value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0" className="h-16 border-ink bg-card text-center font-display text-4xl text-foreground tabular-nums md:text-4xl dark:bg-card" />
+            </div>
+            <div role="radiogroup" aria-label="Currency" className="grid grid-cols-4 gap-2">
+              {(Object.keys(CURRENCIES) as CurrencyCode[]).map((c) => (
+                <Choice key={c} name="currency" checked={currency === c} onSelect={() => { setCurrency(c); setManualRate(null); }} label={`${c} · ${CURRENCIES[c].name}`} className="py-2 text-sm">
+                  {c}
+                </Choice>
+              ))}
+            </div>
           </div>
           {foreign && (
             <Field label={`Exchange rate: ${base} per 1 ${currency}`} id="rate">
@@ -217,17 +224,21 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
               </p>
             </Field>
           )}
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Category" id="category">
-              <Select value={category} onValueChange={(v) => setCategory(v as ExpenseCategory)}>
-                <SelectTrigger id="category" className="w-full"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {Object.entries(EXPENSE_CATEGORIES).map(([k, v]) => <SelectItem key={k} value={k}>{v}</SelectItem>)}
-                </SelectContent>
-              </Select>
-            </Field>
-            <DatePicker label="Date" value={date} onChange={setDate} />
-          </div>
+          <fieldset>
+            <legend className="mb-2 text-sm font-medium">Category</legend>
+            <div className="grid grid-cols-2 gap-2">
+              {(Object.keys(EXPENSE_CATEGORIES) as ExpenseCategory[]).map((k) => {
+                const CategoryIcon = EXPENSE_ICONS[k];
+                return (
+                  <Choice key={k} name="category" checked={category === k} onSelect={() => setCategory(k)} className="min-w-0 justify-start gap-2 px-2 py-2 text-[11px] min-[360px]:text-xs">
+                    <span className={cn(chip(EXPENSE_COLORS[k]), "size-8")}><CategoryIcon className="size-5" aria-hidden /></span>
+                    {EXPENSE_CATEGORIES[k]}
+                  </Choice>
+                );
+              })}
+            </div>
+          </fieldset>
+          <DatePicker label="Date" value={date} onChange={setDate} />
 
           <fieldset className="space-y-2">
             <legend className="mb-2 flex w-full items-center justify-between text-sm font-medium">
@@ -236,7 +247,8 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
             </legend>
             {multi ? (
               members.map((m) => (
-                <label key={m.id} className="flex items-center gap-3 text-sm">
+                <label key={m.id} className="flex items-center gap-3 rounded-2xl border bg-card p-2 text-sm">
+                  <Avatar name={m.name} src={m.photoUrl} className="size-8" />
                   <span className="min-w-0 flex-1 truncate">{m.name}</span>
                   <Input className="w-32 text-right tabular-nums" inputMode="decimal" placeholder="0" aria-label={`Amount paid by ${m.name}`}
                     value={paid[m.id] ?? ""} onChange={(e) => setPaid({ ...paid, [m.id]: e.target.value })} />
@@ -244,7 +256,7 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
               ))
             ) : (
               <Select value={payer} onValueChange={setPayer}>
-                <SelectTrigger className="w-full" aria-label="Paid by"><SelectValue /></SelectTrigger>
+                <SelectTrigger className="w-full bg-card data-[size=default]:h-11" aria-label="Paid by"><SelectValue /></SelectTrigger>
                 <SelectContent>
                   {members.map((m) => <SelectItem key={m.id} value={m.id}>{m.name}{m.id === group.myMemberId ? " (you)" : ""}</SelectItem>)}
                 </SelectContent>
@@ -254,10 +266,10 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
 
           <fieldset className="space-y-3">
             <legend className="mb-2 text-sm font-medium">Split</legend>
-            <div role="radiogroup" aria-label="Split method" className="grid grid-cols-3 gap-1 rounded-xl bg-muted p-1">
+            <div role="radiogroup" aria-label="Split method" className="grid grid-cols-3 gap-2">
               {(Object.keys(METHODS) as SplitMethod[]).map((k) => (
                 <button key={k} type="button" role="radio" aria-checked={method === k} onClick={() => { if (k !== method) { setMethod(k); setValues({}); } }}
-                  className={cn("rounded-lg py-1.5 text-sm font-medium text-muted-foreground transition-colors", method === k && "bg-card text-foreground shadow-xs")}>
+                  className={cn("rounded-2xl border bg-card py-2 text-sm font-semibold transition-all", method === k && "border-ink bg-accent text-accent-foreground shadow-hard")}>
                   {METHODS[k]}
                 </button>
               ))}
@@ -272,10 +284,12 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
                         if (on) copy.add(m.id); else copy.delete(m.id);
                         setSelected(copy);
                       }} />
+                      <Avatar name={m.name} src={m.photoUrl} className="size-8" />
                       <span className="min-w-0 flex-1 truncate">{m.name}</span>
                     </>
                   ) : (
                     <>
+                      <Avatar name={m.name} src={m.photoUrl} className="size-8" />
                       <span className="min-w-0 flex-1 truncate">{m.name}</span>
                       <Input className="w-28 text-right tabular-nums" inputMode="decimal" placeholder="0"
                         aria-label={`${method === "PERCENTAGE" ? "Percentage" : "Share"} for ${m.name}`}
@@ -292,9 +306,7 @@ export function ExpenseForm({ group, expense }: { group: GroupDto; expense?: Exp
           <Field label="Note (optional)" id="description">
             <Textarea id="description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={1000} />
           </Field>
-          <Field label={expense?.hasReceipt ? "Replace receipt (optional)" : "Receipt photo (optional)"} id="receipt">
-            <Input id="receipt" type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => setReceipt(e.target.files?.[0] ?? null)} />
-          </Field>
+          <ImageDrop title={expense?.hasReceipt ? "Replace receipt (optional)" : "Receipt photo (optional)"} file={receipt} onChange={setReceipt} />
           <button type="submit" hidden />
         </form>
       )}

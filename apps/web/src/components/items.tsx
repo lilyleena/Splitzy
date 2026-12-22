@@ -26,7 +26,7 @@ export const GROUP_ICONS: Record<GroupCategory, LucideIcon> = {
   TRIP: Plane, ROOMMATES: House, FRIENDS: Users, FOOD_DINING: Utensils, EVENTS: PartyPopper, OTHER: Shapes,
 };
 
-const EXPENSE_COLORS: Record<ExpenseCategory, string> = {
+export const EXPENSE_COLORS: Record<ExpenseCategory, string> = {
   FOOD_DRINKS: "bg-primary", TRANSPORTATION: "bg-blue", ACCOMMODATION: "bg-pink", SHOPPING: "bg-pink",
   ENTERTAINMENT: "bg-blue", UTILITIES: "bg-lime", GROCERIES: "bg-lime", OTHER: "bg-muted",
 };

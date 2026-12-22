@@ -1,7 +1,6 @@
 "use client";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
-import { ImagePlus } from "lucide-react";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import { CURRENCIES, GROUP_CATEGORIES, createGroupBody, type CurrencyCode, type GroupCategory, type GroupDto } from "@splitzy/shared";
@@ -10,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { Choice, ImageDrop } from "./choice";
 import { GROUP_COLORS, GROUP_ICONS, PrivateImage, chip } from "./items";
 import { useMe } from "./providers";
 import { Card, PrimaryAction, SubPage } from "./shell";
@@ -113,31 +113,11 @@ export function GroupForm({ group }: { group?: GroupDto }) {
           </p>
         </fieldset>
 
-        <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-ink bg-card p-4 focus-within:ring-[3px] focus-within:ring-ring/50">
-          <span className={cn(chip("bg-lime"), "size-11")}><ImagePlus className="size-5" aria-hidden /></span>
-          <span className="min-w-0">
-            <span className="block text-sm font-semibold">{group?.hasCover ? "Replace cover image (optional)" : "Cover image (optional)"}</span>
-            <span className="block truncate text-xs text-muted-foreground">{cover?.name ?? "JPG, PNG or WebP"}</span>
-          </span>
-          <input type="file" className="sr-only" accept="image/jpeg,image/png,image/webp" onChange={(e) => setCover(e.target.files?.[0] ?? null)} />
-        </label>
+        <ImageDrop title={group?.hasCover ? "Replace cover image (optional)" : "Cover image (optional)"} file={cover} onChange={setCover} />
         <button type="submit" hidden />
       </form>
       {error && <p role="alert" className="rounded-xl bg-negative/10 p-3 text-sm text-negative">{error}</p>}
       <PrimaryAction text={group ? "Save changes" : "Create group"} onClick={submit} busy={save.isPending} />
     </SubPage>
-  );
-}
-
-/** A radio button drawn as a tile. The native input keeps keyboard and screen reader behaviour. */
-function Choice({ name, checked, onSelect, label, className, children }: {
-  name: string; checked: boolean; onSelect: () => void; label?: string; className?: string; children: React.ReactNode;
-}) {
-  return (
-    <label className={cn("flex cursor-pointer items-center justify-center rounded-2xl border bg-card font-semibold transition-all focus-within:ring-[3px] focus-within:ring-ring/50",
-      checked && "border-ink bg-accent text-accent-foreground shadow-hard", className)}>
-      <input type="radio" className="sr-only" name={name} checked={checked} onChange={onSelect} aria-label={label} />
-      {children}
-    </label>
   );
 }

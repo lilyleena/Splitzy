@@ -3,6 +3,7 @@ import { Calendar, DateField, DatePicker as HeroDatePicker, Label } from "@herou
 import { parseDate } from "@internationalized/date";
 import { useState } from "react";
 import { today } from "@/lib/format";
+import { cn } from "@/lib/utils";
 import { Button } from "./button";
 
 /** `value` and `onChange` use `YYYY-MM-DD`, or "" when no date is set, like a native date input. */
@@ -17,7 +18,7 @@ export function DatePicker({ label, value, onChange, labelClassName }: {
   return (
     <HeroDatePicker className="w-full min-w-0 gap-2" value={value ? parseDate(value) : null}
       onChange={(d) => onChange(d?.toString() ?? "")} isOpen={open} onOpenChange={setOpen}>
-      <Label className={labelClassName}>{label}</Label>
+      <Label className={cn("text-sm font-medium leading-none text-foreground", labelClassName)}>{label}</Label>
       <DateField.Group fullWidth>
         <DateField.Input>{(segment) => <DateField.Segment segment={segment} />}</DateField.Input>
         <DateField.Suffix>
